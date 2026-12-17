@@ -5,6 +5,3 @@
 # Python
 .venv/
 __pycache__/
-
-# Written by construction_delays.ipynb when run; not used by the model
-clean_construction_data.csv

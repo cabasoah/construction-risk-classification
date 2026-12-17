@@ -36,7 +36,7 @@ Can project data tell us which construction projects are Low, Medium or High ris
 - Added cost and schedule ratios: cost overrun %, cost per day, duration ratio, duration difference, a behind-schedule flag.
 - Added safety, progress, structural, energy and weather indices.
 - One-hot encoded project type, season and weather. Mapped Risk_Level to 0/1/2 as the target.
-- Dropped project ID, raw dates and helper columns. Result: [data/clean_data.csv](data/clean_data.csv), 1,000 rows, 48 features plus the target.
+- Dropped project ID, location, raw dates and helper columns. The notebook saves the result to [data/clean_data.csv](data/clean_data.csv): 1,000 rows, 48 features plus the target.
 
 **Modelling** ([construction_ml.ipynb](construction_ml.ipynb))
 - 70/30 train/test split (700 / 300 projects), `random_state=42`.
@@ -108,12 +108,10 @@ Full details for each project (anomaly flag, schedule deviation, cost overrun, p
 - **The data may be synthetic.** Risk levels split cleanly on the safety score (no Low-risk project scores above 2.9). Results on real project data would likely be lower.
 - **One train/test split.** XGBoost and LightGBM were not tuned or cross-validated.
 - **The error analysis rests on 14 errors.** The bands come from one training split. They are a guide for review, not a fixed rule.
-- **Pipeline gaps.** The extra features made in `construction_ml.ipynb` (cell 5) are never used, because the data is not re-split afterwards. No notebook writes `data/clean_data.csv`. The current `engineer_features()` would also add 4 location columns.
 
 Next steps:
 - Build a true delay model: target = finished late (yes/no), using only information available at project start.
 - Use cross-validation for all models. Scale features before the SVM.
-- Save `clean_data.csv` from the notebook.
 
 ## How to reproduce
 
@@ -133,7 +131,7 @@ jupyter notebook                 # optional: open the notebooks
 
 The notebooks, in order:
 1. `construction_delays.ipynb`: cleaning and first look at the data
-2. `construction_eda.ipynb`: exploratory analysis and feature engineering
+2. `construction_eda.ipynb`: exploratory analysis and feature engineering (writes `data/clean_data.csv`)
 3. `construction_ml.ipynb`: model training and comparison (reads `data/clean_data.csv`)
 
 ## Repo structure
