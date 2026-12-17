@@ -64,12 +64,50 @@ Test set: 300 projects (43 Low, 94 Medium, 163 High). Precision, recall and F1 a
 
 The SVM predicted "High" for every project, so it scores the same as the baseline. It was trained on unscaled features, which SVMs handle poorly.
 
+## Where the model fails
+
+XGBoost gets 14 of 300 test projects wrong. Every error is between neighbouring levels: it never calls a Low-risk project High, or a High-risk project Low.
+
+![Dot plot of safety risk score for all 300 test projects, grouped by actual risk level. Correct predictions are light blue, the 14 errors are red. Shaded bands at scores 1.05 to 2.87 and 3.57 to 5.86 mark where two risk levels share scores. 11 errors sit inside the bands and 3 sit just past a band edge.](./safety_score_errors.png)
+
+**Where:** In the training data, Low and Medium projects share safety scores from 1.05 to 2.87. Medium and High share scores from 3.57 to 5.86. These are the shaded bands.
+- **Inside the bands:** 126 test projects, 91.3% correct, 11 errors.
+- **Outside the bands:** 174 test projects, 98.3% correct, 3 errors. All 3 are within 0.11 points of a band edge.
+
+**Why:** The risk label follows the safety score closely. Inside a band, the score alone can't decide between two levels, so the model has to rely on other features. Those don't separate the levels well, so most of the mistakes happen there.
+
+**The errors are confident.** 9 of the 14 were made with 90% or higher confidence. The average confidence was 88.1% for wrong answers and 98.6% for right ones. A confidence cut-off would miss most errors. The safety-score band is a better warning sign.
+
+**Project type doesn't explain it.** Errors are spread across all five types (2 to 4 each).
+
+**In practice:** treat any project with a safety score inside a band as "needs review" rather than trusting the predicted level.
+
+| Project | Type | Safety score | Actual | Predicted | Confidence |
+|---|---|---|---|---|---|
+| PJT_742 | Dam | 3.51 | High | Medium | 99.7% |
+| PJT_110 | Building | 5.56 | High | Medium | 74.9% |
+| PJT_784 | Building | 5.70 | High | Medium | 64.0% |
+| PJT_297 | Dam | 2.56 | Low | Medium | 96.5% |
+| PJT_469 | Bridge | 2.63 | Low | Medium | 94.8% |
+| PJT_999 | Tunnel | 2.64 | Low | Medium | 98.7% |
+| PJT_333 | Bridge | 2.71 | Low | Medium | 77.5% |
+| PJT_24 | Bridge | 3.92 | Medium | High | 95.7% |
+| PJT_64 | Road | 5.40 | Medium | High | 69.5% |
+| PJT_976 | Tunnel | 5.84 | Medium | High | 64.5% |
+| PJT_480 | Dam | 5.91 | Medium | High | 99.9% |
+| PJT_119 | Bridge | 5.97 | Medium | High | 99.8% |
+| PJT_884 | Building | 2.12 | Medium | Low | 99.3% |
+| PJT_412 | Road | 2.23 | Medium | Low | 99.4% |
+
+Full details for each project (anomaly flag, schedule deviation, cost overrun, probability given to the true level) are in [results/xgboost_errors.csv](results/xgboost_errors.csv).
+
 ## Limitations and next steps
 
 - **This predicts risk level, not delay.** The target is the dataset's Risk_Level column. As shown above, it is not linked to whether a project ran late.
 - **Some features are only known after a project ends** (actual cost, actual duration, schedule deviation, completion %). The model is not an early-warning tool as it stands.
 - **The data may be synthetic.** Risk levels split cleanly on the safety score (no Low-risk project scores above 2.9). Results on real project data would likely be lower.
 - **One train/test split.** XGBoost and LightGBM were not tuned or cross-validated.
+- **The error analysis rests on 14 errors.** The bands come from one training split. They are a guide for review, not a fixed rule.
 - **Pipeline gaps.** The extra features made in `construction_ml.ipynb` (cell 5) are never used, because the data is not re-split afterwards. No notebook writes `data/clean_data.csv`. The current `engineer_features()` would also add 4 location columns.
 
 Next steps:
@@ -87,11 +125,11 @@ cd construction-risk-classification
 python -m venv .venv
 .venv\Scripts\activate          # Windows; use: source .venv/bin/activate on macOS/Linux
 pip install -r requirements.txt
-python evaluate.py               # prints the Results table and saves the confusion matrix image
+python evaluate.py               # prints the Results table and error analysis, saves charts and results/xgboost_errors.csv
 jupyter notebook                 # optional: open the notebooks
 ```
 
-`evaluate.py` uses the same data, split and model settings as `construction_ml.ipynb`. It reproduces every number in the Results table.
+`evaluate.py` uses the same data, split and model settings as `construction_ml.ipynb`. It reproduces every number in the Results and "Where the model fails" sections.
 
 The notebooks, in order:
 1. `construction_delays.ipynb`: cleaning and first look at the data
@@ -105,12 +143,15 @@ The notebooks, in order:
 ├── data/
 │   ├── constructions.csv          # raw data, 1,000 projects x 28 columns
 │   └── clean_data.csv             # engineered features used by the model
+├── results/
+│   └── xgboost_errors.csv         # the 14 misclassified test projects
 ├── construction_delays.ipynb      # cleaning and first look at the data
 ├── construction_eda.ipynb         # EDA and feature engineering
 ├── construction_ml.ipynb          # models, tuning, comparison
-├── evaluate.py                    # full test-set metrics and confusion matrix image
+├── evaluate.py                    # test-set metrics, error analysis, charts
 ├── requirements.txt
 ├── confusion_matrix_xgboost.png   # XGBoost confusion matrix (test set)
+├── safety_score_errors.png        # where the errors fall by safety score
 ├── chart2.png                     # XGBoost feature importance
 └── README.md
 ```

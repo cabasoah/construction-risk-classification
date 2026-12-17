@@ -1,0 +1,15 @@
+Project_ID,Project_Type,Safety_Risk_Score,Anomaly_Detected,Schedule_Deviation,Cost_Overrun,Actual,Predicted,Confidence,Prob_of_actual
+PJT_742,Dam,3.51,1,179.781,14811256.882,High,Medium,0.997,0.003
+PJT_110,Building,5.56,0,4.927,19978372.534,High,Medium,0.749,0.247
+PJT_784,Building,5.697,0,109.661,6274290.974,High,Medium,0.64,0.359
+PJT_297,Dam,2.561,0,99.475,2494327.617,Low,Medium,0.965,0.034
+PJT_469,Bridge,2.625,0,20.289,7525904.443,Low,Medium,0.948,0.051
+PJT_999,Tunnel,2.644,0,85.886,722183.83,Low,Medium,0.987,0.013
+PJT_333,Bridge,2.711,0,33.206,5112825.726,Low,Medium,0.775,0.222
+PJT_24,Bridge,3.915,1,102.473,-3043908.779,Medium,High,0.957,0.042
+PJT_64,Road,5.404,0,278.422,653925.939,Medium,High,0.695,0.305
+PJT_976,Tunnel,5.842,0,89.916,-2800855.208,Medium,High,0.645,0.353
+PJT_480,Dam,5.912,0,-23.485,2633249.508,Medium,High,0.999,0.001
+PJT_119,Bridge,5.966,0,-45.571,2648426.203,Medium,High,0.998,0.002
+PJT_884,Building,2.122,0,378.865,6050162.07,Medium,Low,0.993,0.007
+PJT_412,Road,2.232,0,-12.861,23270344.78,Medium,Low,0.994,0.005
